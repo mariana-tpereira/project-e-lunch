@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project E Lunch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/*
+VOICE: playful team invite, a bit cheeky, still tidy.
+IDEA: a real paper envelope sealed with an NJC wax stamp; open it and the invite card comes out.
+PICTURE: the envelope, then the card itself (front: invite, back: details + calendar buttons).
+COLOUR and TYPE: steakhouse oxblood ground, warm paper, charcoal ink; Alfa Slab One (butcher-shop slab) + DM Sans.
+LAYOUT: one centred object at a time; card flips on its own after opening.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#6b1424,#240810);
+--paper:#fbf7f1;--paper2:#efe4d4;--paper3:#e4d5bf;
+--ink:#1f1416;--mute:#6d5a5c;--line:#eadfd4;--red:#9b1b30;--gold:#d9a441}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,light-dark(#86202f,#3a0d17),var(--bg));color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:grid;place-items:center;padding:24px 14px}
+.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.stage{position:relative;width:min(92vw,440px);display:grid;place-items:center}
+.stage>*{grid-area:1/1}
+
+/* Envelope */
+.envwrap{display:grid;justify-items:center;gap:22px;transition:opacity .4s ease,transform .4s ease;will-change:opacity,transform}
+.env{position:relative;width:min(88vw,360px);aspect-ratio:1.55;border:0;padding:0;background:var(--paper3);border-radius:6px;cursor:pointer;box-shadow:0 30px 50px -20px rgba(0,0,0,.6);perspective:900px}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.peek{position:absolute;left:7%;right:7%;top:6%;height:88%;background:var(--paper);border-radius:4px;z-index:1;display:grid;place-items:start center;padding-top:10%;transition:transform .8s cubic-bezier(.2,.8,.2,1) .45s}
+.peek span{font:15px "Alfa Slab One",serif;color:var(--red)}
+.pocket{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--paper2),var(--paper3));clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:6px}
+.flap{position:absolute;left:0;top:0;width:100%;height:62%;z-index:3;background:linear-gradient(180deg,#f4ebdd,var(--paper2));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .6s ease;will-change:transform}
+.seal{position:absolute;left:50%;top:62%;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:4;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4344b,#7d1123 70%);display:grid;place-items:center;color:#f6d9c0;font:15px "Alfa Slab One",serif;box-shadow:0 4px 8px rgba(0,0,0,.35),inset 0 0 0 5px rgba(0,0,0,.12);transition:opacity .25s,transform .25s}
+.hint{color:#f7e9e2;font-weight:500;display:flex;gap:8px;align-items:center;animation:bob 1.6s ease-in-out infinite}
+.open .flap{transform:rotateX(180deg)}
+.flapdown .flap{z-index:0}
+.open .seal{opacity:0;transform:scale(.6)}
+.open .peek{transform:translateY(-62%)}
+.open .hint{opacity:0}
+.envwrap.gone{opacity:0;transform:translateY(30px) scale(.96);pointer-events:none;visibility:hidden;transition:opacity .4s ease,transform .4s ease,visibility 0s .4s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+
+/* Card */
+.cardwrap{display:grid;place-items:center;perspective:1400px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(24px) scale(.94);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s;will-change:opacity,transform}
+.cardwrap.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.card{display:grid;width:min(92vw,440px);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;background:var(--paper);border-radius:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:30px 26px 22px;display:flex;flex-direction:column;border:8px solid var(--paper);outline:1px solid var(--line);outline-offset:-14px}
+.back{transform:rotateY(180deg)}
+.front{text-align:center;justify-content:center;gap:16px;min-height:520px}
+.kicker{color:var(--red);font-weight:700;font-size:14px;margin:0}
+.front h1{font-size:clamp(32px,8.5vw,42px);line-height:1.08;margin:0;color:var(--ink);text-wrap:balance}
+.front h1 em{font-style:normal;color:var(--red)}
+.rule{width:64px;height:3px;background:var(--gold);border-radius:3px;margin:4px auto}
+.pitch{margin:0;font-size:17px;color:#3a2d2f;text-wrap:pretty}
+.pitch b{color:var(--red)}
+.sponsor{margin-top:auto;padding-top:14px;font-size:13px;color:var(--mute)}
+.sponsor b{font:15px "Alfa Slab One",serif;color:var(--ink);letter-spacing:.5px}
+.flipbtn{align-self:center;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font:600 15px "DM Sans",sans-serif;cursor:pointer}
+.flipbtn:focus-visible,.b:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.back h2{font-size:26px;line-height:1.1;margin:0 0 16px}
+.when{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
+.tile{border-radius:12px;overflow:hidden;text-align:center;background:#fff;border:1px solid var(--line);box-shadow:0 6px 14px -8px rgba(0,0,0,.3)}
+.tile .m{background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 0}
+.tile .d{font:44px/1 "Alfa Slab One",serif;padding:8px 0 2px}
+.tile .w{font-size:12px;color:var(--mute);padding-bottom:6px}
+.big{font-weight:700;font-size:18px;margin:0}
+.sub{margin:0;color:var(--mute)}
+.nw{white-space:nowrap}
+.where{border-top:1px dashed var(--paper3);border-bottom:1px dashed var(--paper3);padding:12px 0;margin-bottom:16px}
+.link{color:var(--red);font-weight:700;text-decoration:none}
+.link:hover{text-decoration:underline}
+.btns{display:grid;gap:9px}
+.b{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;border:1px solid var(--line);font-weight:700;transition:transform .15s,border-color .15s}
+.b:hover{transform:translateY(-1px);border-color:var(--red)}
+.b small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.b svg{flex:none;width:26px;height:26px}
+.b .go{margin-left:auto;width:16px;height:16px;color:var(--mute)}
+.backrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.backrow button{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="stage">
+  <div class="envwrap" id="envwrap">
+    <button class="env" id="env" aria-label="Open the invitation">
+      <div class="peek"><span>You're invited</span></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <div class="seal">NJC</div>
+    </button>
+    <div class="hint">Tap the envelope to open</div>
+  </div>
+
+  <div class="cardwrap" id="cardwrap" aria-live="polite">
+    <div class="card" id="card">
+      <section class="face front" id="front">
+        <p class="kicker">Project E · Team Lunch</p>
+        <h1 class="slab">You are officially invited to our <em>Team Lunch!</em></h1>
+        <div class="rule"></div>
+        <p class="pitch">Want to eat <b>picanha</b> until your stomach explodes? Or just want a nice, juicy steak?</p>
+        <p class="pitch"><b>We've got you covered.</b></p>
+        <button class="flipbtn" id="toBack">See when &amp; where →</button>
+        <p class="sponsor">Sponsored by <b>NJC</b></p>
+      </section>
+
+      <section class="face back" id="back" aria-hidden="true">
+        <h2 class="slab">Project E Lunch – NJC</h2>
+        <div class="when">
+          <div class="tile" aria-hidden="true"><div class="m">DEC</div><div class="d">9</div><div class="w">Wed</div></div>
+          <div>
+            <p class="big">Wednesday, 9 December 2026</p>
+            <p class="sub"><span class="nw">13:00 – 14:30</span> <span class="nw">(Lisbon time)</span></p>
+          </div>
+        </div>
+        <div class="where">
+          <p class="big">The Bull Steak</p>
+          <p class="sub">Rua da Grécia 13, <span class="nw">2775-408</span> Carcavelos</p>
+          <a class="link" href="https://www.google.com/maps/search/?api=1&query=The%20Bull%20Steak%2C%20Rua%20da%20Gr%C3%A9cia%2013%2C%202775-408%20Carcavelos%2C%20Portugal" target="_blank" rel="noopener">Open in Maps →</a>
+        </div>
+        <div class="btns">
+          <a class="b" id="ios" href="project-e-lunch.ics">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.4z"/></svg>
+            <span>iPhone<small>Apple Calendar</small></span>
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+          <a class="b" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Project%20E%20Lunch%20-%20NJC&dates=20261209T130000Z%2F20261209T143000Z&ctz=Europe%2FLisbon&location=The%20Bull%20Steak%2C%20Rua%20da%20Gr%C3%A9cia%2013%2C%202775-408%20Carcavelos%2C%20Portugal&details=Project%20E%20team%20lunch%20%E2%80%94%20sponsored%20by%20NJC" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path fill="#3DDC84" d="M6 10h12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path fill="#3DDC84" d="M6 9a6 6 0 0 1 12 0z"/><circle cx="9.5" cy="6.8" r=".9" fill="#fff"/><circle cx="14.5" cy="6.8" r=".9" fill="#fff"/><path stroke="#3DDC84" stroke-width="1.4" stroke-linecap="round" d="M8 3.2l1.2 1.8M16 3.2l-1.2 1.8"/></svg>
+            <span>Android<small>Google Calendar</small></span>
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+          <a class="b" href="https://outlook.office.com/calendar/0/action/compose?subject=Project%20E%20Lunch%20-%20NJC&startdt=2026-12-09T13%3A00%3A00Z&enddt=2026-12-09T14%3A30%3A00Z&location=The%20Bull%20Steak%2C%20Rua%20da%20Gr%C3%A9cia%2013%2C%202775-408%20Carcavelos%2C%20Portugal&body=Project%20E%20team%20lunch%20%E2%80%94%20sponsored%20by%20NJC" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="2" fill="#0F6CBD"/><ellipse cx="8.5" cy="12" rx="3.2" ry="3.8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M15 7h6a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-6z" fill="#28A8EA"/></svg>
+            <span>Outlook<small>Work / Microsoft 365 calendar</small></span>
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="backrow"><button id="toFront">← Back to the invite</button><span>Sponsored by <b class="slab" style="color:var(--ink)">NJC</b></span></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const env = $('env'), envwrap = $('envwrap'), cardwrap = $('cardwrap'), card = $('card');
+  const front = $('front'), back = $('back');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+  // Confetti
+  const cv = $('fx'), cx = cv.getContext('2d');
+  let parts = [], raf = 0;
+  const size = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d,0,0,d,0,0); };
+  const ro = new ResizeObserver(size); ro.observe(document.body);
+  const colors = ['#d9a441','#ffffff','#e0566c','#f6d9c0','#9b1b30','#3ddc84'];
+  function burst(x, y){
+    for (let i = 0; i < 160; i++){
+      const a = -Math.PI/2 + (Math.random()-.5)*Math.PI*0.9, s = 6 + Math.random()*9;
+      parts.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3,
+        w:6+Math.random()*6, h:4+Math.random()*6, c:colors[i%colors.length], life:0});
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick(){
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    parts = parts.filter(p => p.y < innerHeight + 40 && p.life < 260);
+    for (const p of parts){
+      p.life++; p.vy += 0.22; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      cx.fillRect(-p.w/2, -p.h/2, p.w, p.h * Math.abs(Math.cos(p.r*2))+1); cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+  }
+
+  const setFlip = on => {
+    card.classList.toggle('flip', on);
+    front.setAttribute('aria-hidden', on); back.setAttribute('aria-hidden', !on);
+  };
+  let opened = false;
+  const wait = ms => new Promise(res => setTimeout(res, reduce ? 0 : ms));
+  env.addEventListener('click', async () => {
+    if (opened) return; opened = true;
+    env.classList.add('open');                       // flap swings up (0.6s)
+    await wait(300); env.classList.add('flapdown');  // flap goes behind the letter
+    await wait(200);
+    const r = env.getBoundingClientRect();
+    if (!reduce) burst(r.left + r.width/2, r.top + r.height*0.3);   // confetti
+    await wait(900);                                 // letter finishes rising
+    envwrap.classList.add('gone');                   // envelope fades out
+    await wait(300);
+    cardwrap.classList.add('show');                  // card fades/scales in
+    setTimeout(() => $('toBack').focus({preventScroll:true}), reduce ? 0 : 600);
+  });
+  $('toBack').addEventListener('click', () => setFlip(true));
+  $('toFront').addEventListener('click', () => setFlip(false));
+}
+</script>
+</body>
+</html>
